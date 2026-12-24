@@ -8,7 +8,8 @@ pydantic>=2.5.0
 pydantic-settings>=2.1.0
 
 # Anthropic API
-anthropic>=0.20.0
+# Versao principal fixa: uma nova pode remover parametros e derrubar a traducao
+anthropic>=2.25.0,<3
 
 # Processamento de arquivos
 PyPDF2>=3.0.0

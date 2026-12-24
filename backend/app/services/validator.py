@@ -11,6 +11,7 @@ import anthropic
 
 from app.config import get_settings
 from app.services.cache import CacheKeyGenerator, get_cache
+from app.services.claude import ask_claude
 
 
 STRICT_VALIDATION_RULES = """
@@ -116,16 +117,16 @@ class DocumentValidator:
         prompt = STRICT_VALIDATION_RULES.replace("{input_kind}", "texto") + "\n\nTEXTO PARA ANALISE:\n"
 
         try:
-            response = self.client.messages.create(
+            response_text = ask_claude(
+                self.client,
                 model=self.model,
-                max_tokens=200,
-                temperature=0,
+                max_tokens=2000,
+                effort="low",
                 messages=[
                     {"role": "user", "content": prompt + text[:2000]}
                 ]
             )
 
-            response_text = response.content[0].text
             result = self._parse_response(response_text)
             if self.use_cache and self._cache and cache_key:
                 self._cache.set(cache_key, result)
@@ -164,10 +165,11 @@ class DocumentValidator:
         prompt = STRICT_VALIDATION_RULES.replace("{input_kind}", "imagem")
 
         try:
-            response = self.client.messages.create(
+            response_text = ask_claude(
+                self.client,
                 model=self.model,
-                max_tokens=200,
-                temperature=0,
+                max_tokens=2000,
+                effort="low",
                 messages=[
                     {
                         "role": "user",
@@ -189,7 +191,6 @@ class DocumentValidator:
                 ]
             )
 
-            response_text = response.content[0].text
             result = self._parse_response(response_text)
             if self.use_cache and self._cache and cache_key:
                 self._cache.set(cache_key, result)

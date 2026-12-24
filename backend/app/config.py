@@ -16,9 +16,8 @@ class Settings(BaseSettings):
 
     # Anthropic
     anthropic_api_key: str = ""
-    claude_model: str = "claude-sonnet-4-5"
-    max_tokens: int = 4000
-    temperature: float = 0.3
+    claude_model: str = "claude-sonnet-5-6"
+    max_tokens: int = 16000  # inclui o raciocinio do modelo
 
     # CORS
     cors_origins: list[str] = [
@@ -45,6 +44,7 @@ class Settings(BaseSettings):
     class Config:
         env_file = ".env"
         env_file_encoding = "utf-8"
+        extra = "ignore"  # um .env antigo ainda pode ter TEMPERATURE
 
 
 @lru_cache()

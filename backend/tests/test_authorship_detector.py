@@ -81,8 +81,10 @@ def test_detect_from_image_uses_cache_for_repeated_input(monkeypatch):
         def create(self, **kwargs):
             calls["count"] += 1
             return SimpleNamespace(
+                stop_reason="end_turn",
                 content=[
                     SimpleNamespace(
+                        type="text",
                         text='{"professional_authorship_detected": true, '
                         '"professional_authorship_evidence": ["CRM identificado"]}'
                     )

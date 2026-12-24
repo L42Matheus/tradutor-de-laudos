@@ -13,6 +13,7 @@ import anthropic
 
 from app.config import get_settings
 from app.services.cache import CacheKeyGenerator, get_cache
+from app.services.claude import ask_claude
 
 
 IMAGE_DETECTION_PROMPT = """
@@ -78,7 +79,7 @@ class ProfessionalAuthorshipDetector:
         settings = get_settings()
         self.api_key = api_key or settings.anthropic_api_key
         self.model = settings.claude_model
-        self.max_tokens = 300
+        self.max_tokens = 2000
         self.client = anthropic.Anthropic(api_key=self.api_key) if self.api_key else None
         self.use_cache = settings.cache_enabled
         self._cache = get_cache() if self.use_cache else None
@@ -136,10 +137,11 @@ class ProfessionalAuthorshipDetector:
             return self._empty_result()
 
         try:
-            response = self.client.messages.create(
+            response_text = ask_claude(
+                self.client,
                 model=self.model,
                 max_tokens=self.max_tokens,
-                temperature=0,
+                effort="low",
                 messages=[
                     {
                         "role": "user",
@@ -160,7 +162,7 @@ class ProfessionalAuthorshipDetector:
                     }
                 ],
             )
-            result = self._parse_model_response(response.content[0].text)
+            result = self._parse_model_response(response_text)
             if self.use_cache and self._cache and cache_key:
                 self._cache.set(cache_key, result)
             return result
