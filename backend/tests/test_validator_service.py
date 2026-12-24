@@ -68,8 +68,10 @@ def test_validate_image_uses_cache_for_repeated_input(monkeypatch):
         def create(self, **kwargs):
             calls["count"] += 1
             return SimpleNamespace(
+                stop_reason="end_turn",
                 content=[
                     SimpleNamespace(
+                        type="text",
                         text='{"is_valid": true, "document_type": "receita", "message": "Documento medico"}'
                     )
                 ]

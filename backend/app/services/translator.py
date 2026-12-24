@@ -11,6 +11,7 @@ from app.config import get_settings
 from app.models.enums import DocumentCategory
 from app.prompts import get_prompt_by_type
 from app.services.cache import get_cache, CacheKeyGenerator
+from app.services.claude import ask_claude
 
 
 class MedicalTranslator:
@@ -21,7 +22,6 @@ class MedicalTranslator:
         self.client = anthropic.Anthropic(api_key=api_key or settings.anthropic_api_key)
         self.model = settings.claude_model
         self.max_tokens = settings.max_tokens
-        self.temperature = settings.temperature
         self.use_cache = use_cache if use_cache is not None else settings.cache_enabled
         self._cache = get_cache() if self.use_cache else None
 
@@ -159,17 +159,17 @@ Formato da resposta em JSON:
     def _call_api(self, system_prompt: str, user_message: str) -> dict:
         """Chama a API do Claude com texto"""
         try:
-            response = self.client.messages.create(
+            response_text = ask_claude(
+                self.client,
                 model=self.model,
                 max_tokens=self.max_tokens,
-                temperature=self.temperature,
+                effort="medium",
                 system=system_prompt,
                 messages=[
                     {"role": "user", "content": user_message}
                 ]
             )
 
-            response_text = response.content[0].text
             return self._parse_response(response_text)
 
         except Exception as e:
@@ -178,17 +178,17 @@ Formato da resposta em JSON:
     def _call_api_with_image(self, system_prompt: str, user_content: list) -> dict:
         """Chama a API do Claude com imagem"""
         try:
-            response = self.client.messages.create(
+            response_text = ask_claude(
+                self.client,
                 model=self.model,
                 max_tokens=self.max_tokens,
-                temperature=self.temperature,
+                effort="medium",
                 system=system_prompt,
                 messages=[
                     {"role": "user", "content": user_content}
                 ]
             )
 
-            response_text = response.content[0].text
             return self._parse_response(response_text)
 
         except Exception as e:
